@@ -1,4 +1,13 @@
 const TOKEN_KEY = 'utsav_crm_token';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+export function buildApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -35,7 +44,7 @@ export async function apiFetch<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(buildApiUrl(path), { ...options, headers });
   const contentType = res.headers.get('content-type') || '';
 
   if (!res.ok) {
@@ -57,9 +66,10 @@ export async function apiFetch<T>(
 }
 
 export function buildAuthDownloadUrl(path: string): string {
+  const url = buildApiUrl(path);
   const token = getStoredToken();
-  const sep = path.includes('?') ? '&' : '?';
-  return token ? `${path}${sep}token=${encodeURIComponent(token)}` : path;
+  const sep = url.includes('?') ? '&' : '?';
+  return token ? `${url}${sep}token=${encodeURIComponent(token)}` : url;
 }
 
 export async function uploadImageFile(
@@ -69,7 +79,7 @@ export async function uploadImageFile(
   const formData = new FormData();
   formData.append('image', file);
 
-  const res = await fetch('/api/uploads/image', {
+  const res = await fetch(buildApiUrl('/api/uploads/image'), {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
