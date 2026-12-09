@@ -103,10 +103,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebarBody = (
     <div className="flex flex-col h-full bg-navy-900 text-slate-200 select-none">
       {/* Brand Header */}
-      <div className="flex items-center justify-between px-4 h-16 border-b border-white/10">
+      <div
+        className={`flex items-center h-16 border-b border-white/10 ${
+          collapsed ? 'justify-center gap-1 px-2' : 'justify-between px-4'
+        }`}
+      >
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 shrink-0 shadow-sm">
-            <Crown className="h-5 w-5" />
+          <div
+            className={`rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 shrink-0 shadow-sm ${
+              collapsed ? 'h-8 w-8' : 'h-9 w-9'
+            }`}
+          >
+            <Crown className={collapsed ? 'h-4 w-4' : 'h-5 w-5'} />
           </div>
           {!collapsed && (
             <div className="leading-tight truncate">
@@ -121,7 +129,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <button
           onClick={() => setCollapsed((c) => !c)}
-          className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+          className={`hidden lg:flex rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0 ${
+            collapsed ? 'p-1' : 'p-1.5'
+          }`}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -144,7 +154,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
               [
-                'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all',
+                'flex items-center rounded-xl text-sm font-medium transition-all',
+                collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5',
                 item.highlight && !isActive
                   ? 'bg-gold-500/15 text-gold-400 border border-gold-500/30 hover:bg-gold-500/25'
                   : isActive
@@ -161,7 +172,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom User Card */}
       <div className="p-3 border-t border-white/10">
-        <div className="flex items-center gap-2.5 px-2 py-2 rounded-xl bg-white/5">
+        <div
+          className={`flex items-center py-2 rounded-xl bg-white/5 ${
+            collapsed ? 'justify-center px-0' : 'gap-2.5 px-2'
+          }`}
+        >
           <div className="h-8 w-8 rounded-lg bg-gold-500/20 border border-gold-500/40 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">
             {user?.name?.slice(0, 2).toUpperCase() || 'UG'}
           </div>
