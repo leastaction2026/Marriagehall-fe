@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sparkles, Plus, Edit3 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { formatINR } from '../lib/format';
@@ -30,6 +30,8 @@ export function ServicesPage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ServiceItem | null>(null);
+  const [saving, setSaving] = useState(false);
+  const submittingRef = useRef(false);
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -77,6 +79,9 @@ export function ServicesPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setSaving(true);
     try {
       if (editing) {
         await apiFetch(`/api/services/${editing.id}`, {
@@ -95,6 +100,9 @@ export function ServicesPage() {
       loadServices();
     } catch (err) {
       toast({ title: 'Error', description: (err as Error).message, variant: 'error' });
+    } finally {
+      submittingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -169,12 +177,14 @@ export function ServicesPage() {
         <form onSubmit={handleSave} className="space-y-4">
           <Input
             label="Service Name *"
+            placeholder="e.g., Mandapam Flower Decoration"
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
           <Input
             label="Description"
+            placeholder="e.g., Fresh jasmine and marigold stage floral setup"
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
@@ -197,6 +207,7 @@ export function ServicesPage() {
             <Input
               label="Default Price (₹) *"
               type="number"
+              placeholder="e.g., 15000"
               required
               value={form.defaultPrice}
               onChange={(e) =>
@@ -218,8 +229,8 @@ export function ServicesPage() {
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="gold">
-              Save Service
+            <Button type="submit" variant="gold" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Service'}
             </Button>
           </div>
         </form>

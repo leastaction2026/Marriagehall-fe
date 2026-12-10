@@ -444,9 +444,15 @@ export function NewBookingPage() {
               <Input
                 label="Mobile Number *"
                 placeholder="10-digit mobile"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
+                title="Enter a valid 10-digit mobile number"
                 required
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
+                onChange={(e) =>
+                  setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))
+                }
               />
               <Input
                 label="Customer Full Name *"
@@ -458,8 +464,14 @@ export function NewBookingPage() {
               <Input
                 label="Alternate Mobile"
                 placeholder="Optional"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
+                title="Enter a valid 10-digit mobile number"
                 value={alternateMobile}
-                onChange={(e) => setAlternateMobile(e.target.value)}
+                onChange={(e) =>
+                  setAlternateMobile(e.target.value.replace(/\D/g, '').slice(0, 10))
+                }
               />
               <Input
                 label="Email"
@@ -695,12 +707,12 @@ export function NewBookingPage() {
 
           {/* 4. Inventory Allocation */}
           <Card className="p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-navy-900 flex items-center gap-2">
-                <Boxes className="h-5 w-5 text-gold-600" />
-                4. Allocate Physical Inventory (Date &amp; Slot Checked)
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+              <h2 className="text-base font-bold text-navy-900 flex items-start sm:items-center gap-2">
+                <Boxes className="h-5 w-5 text-gold-600 shrink-0 mt-0.5 sm:mt-0" />
+                <span>4. Allocate Physical Inventory (Date &amp; Slot Checked)</span>
               </h2>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 shrink-0">
                 Live stock for {eventDate} ({slotType.replace('_', ' ')})
               </span>
             </div>

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Settings, Users, Shield, Plus, Save } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Settings, Users, Shield, Plus, Save, Eye, EyeOff } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import {
   Button,
@@ -62,6 +62,9 @@ export function SettingsPage() {
   const [saving, setSaving] = useState(false);
 
   const [userModal, setUserModal] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [creatingUser, setCreatingUser] = useState(false);
+  const creatingUserRef = useRef(false);
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
@@ -114,6 +117,17 @@ export function SettingsPage() {
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creatingUserRef.current) return;
+    if (newUser.phone && newUser.phone.length !== 10) {
+      toast({
+        title: 'Invalid phone number',
+        description: 'Phone number must be 10 digits.',
+        variant: 'error',
+      });
+      return;
+    }
+    creatingUserRef.current = true;
+    setCreatingUser(true);
     try {
       await apiFetch('/api/settings/users', {
         method: 'POST',
@@ -121,10 +135,21 @@ export function SettingsPage() {
       });
       toast({ title: 'Staff account created', variant: 'success' });
       setUserModal(false);
+      setShowPassword(false);
+      setNewUser((prev) => ({
+        name: '',
+        email: '',
+        phone: '',
+        password: '',
+        roleId: prev.roleId,
+      }));
       const uRes = await apiFetch<{ users: StaffUser[] }>('/api/settings/users');
       setUsers(uRes.users);
     } catch (err) {
       toast({ title: 'Error', description: (err as Error).message, variant: 'error' });
+    } finally {
+      creatingUserRef.current = false;
+      setCreatingUser(false);
     }
   };
 
@@ -360,6 +385,7 @@ export function SettingsPage() {
         <form onSubmit={handleCreateUser} className="space-y-4">
           <Input
             label="Full Name *"
+            placeholder="e.g., Karthik Subramanian"
             required
             value={newUser.name}
             onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
@@ -367,22 +393,53 @@ export function SettingsPage() {
           <Input
             label="Email *"
             type="email"
+            placeholder="e.g., karthik@btmmahal.com"
             required
             value={newUser.email}
             onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
           />
           <Input
             label="Phone"
+            placeholder="e.g., 9876543210"
+            inputMode="numeric"
+            maxLength={10}
+            pattern="[0-9]{10}"
+            title="Enter a valid 10-digit phone number"
             value={newUser.phone}
-            onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })}
+            onChange={(e) =>
+              setNewUser({
+                ...newUser,
+                phone: e.target.value.replace(/\D/g, '').slice(0, 10),
+              })
+            }
           />
-          <Input
-            label="Initial Password *"
-            type="password"
-            required
-            value={newUser.password}
-            onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-          />
+          <div className="space-y-1">
+            <label className="block text-xs font-semibold text-navy-800">
+              Initial Password *
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter min. 8-character password"
+                required
+                value={newUser.password}
+                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                className="w-full rounded-xl border border-ivory-300 bg-white pl-3.5 pr-10 py-2 text-sm text-navy-900 placeholder:text-slate-400 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-900"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
           <Select
             label="Role *"
             value={newUser.roleId}
@@ -398,8 +455,8 @@ export function SettingsPage() {
             <Button type="button" variant="outline" onClick={() => setUserModal(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="gold">
-              Create Staff User
+            <Button type="submit" variant="gold" disabled={creatingUser}>
+              {creatingUser ? 'Creating...' : 'Create Staff User'}
             </Button>
           </div>
         </form>

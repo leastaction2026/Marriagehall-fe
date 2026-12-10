@@ -118,6 +118,23 @@ export function CustomersPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
+    if (form.mobile.length !== 10) {
+      toast({
+        title: 'Invalid mobile number',
+        description: 'Please enter a valid 10-digit mobile number.',
+        variant: 'error',
+      });
+      return;
+    }
+    if (form.alternateMobile && form.alternateMobile.length !== 10) {
+      toast({
+        title: 'Invalid alternate mobile',
+        description: 'Alternate mobile number must be 10 digits.',
+        variant: 'error',
+      });
+      return;
+    }
     setSaving(true);
     try {
       await apiFetch('/api/customers', {
@@ -386,40 +403,65 @@ export function CustomersPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Full Name *"
+              placeholder="e.g., Rajesh Kumar"
               required
               value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
             />
             <Input
               label="Mobile Number *"
+              placeholder="e.g., 9876543210"
+              inputMode="numeric"
+              maxLength={10}
+              pattern="[0-9]{10}"
+              title="Enter a valid 10-digit mobile number"
               required
               value={form.mobile}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  mobile: e.target.value.replace(/\D/g, '').slice(0, 10),
+                })
+              }
             />
             <Input
               label="Alternate Mobile"
+              placeholder="e.g., 9876501234"
+              inputMode="numeric"
+              maxLength={10}
+              pattern="[0-9]{10}"
+              title="Enter a valid 10-digit mobile number"
               value={form.alternateMobile}
-              onChange={(e) => setForm({ ...form, alternateMobile: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  alternateMobile: e.target.value.replace(/\D/g, '').slice(0, 10),
+                })
+              }
             />
             <Input
               label="Email"
               type="email"
+              placeholder="e.g., rajesh@example.com"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
             <Input
               label="City"
+              placeholder="e.g., Chennai"
               value={form.city}
               onChange={(e) => setForm({ ...form, city: e.target.value })}
             />
             <Input
               label="Address"
+              placeholder="e.g., 42, Anna Salai, T. Nagar"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
             />
           </div>
           <Input
             label="Internal Notes"
+            placeholder="e.g., Preferred contact time, VIP client, referral source..."
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
           />

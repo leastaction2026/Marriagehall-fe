@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Boxes,
   Plus,
@@ -7,12 +7,14 @@ import {
   History,
   Search,
   Download,
+  Trash2,
 } from 'lucide-react';
 import { apiFetch, buildAuthDownloadUrl } from '../lib/api';
 import { formatINR } from '../lib/format';
 import {
   Button,
   Card,
+  ConfirmDialog,
   Input,
   Modal,
   Select,
@@ -101,6 +103,10 @@ export function InventoryPage() {
 
   const [movementsOpen, setMovementsOpen] = useState(false);
   const [movements, setMovements] = useState<Movement[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [deleteItem, setDeleteItem] = useState<InventoryItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const submittingRef = useRef(false);
 
   const loadInventory = async () => {
     setLoading(true);
@@ -129,6 +135,9 @@ export function InventoryPage() {
 
   const handleCreateItem = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setSaving(true);
     try {
       await apiFetch('/api/inventory', {
         method: 'POST',
@@ -139,12 +148,17 @@ export function InventoryPage() {
       loadInventory();
     } catch (err) {
       toast({ title: 'Error', description: (err as Error).message, variant: 'error' });
+    } finally {
+      submittingRef.current = false;
+      setSaving(false);
     }
   };
 
   const handleAdjust = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adjustItem) return;
+    if (!adjustItem || submittingRef.current) return;
+    submittingRef.current = true;
+    setSaving(true);
     try {
       await apiFetch(`/api/inventory/${adjustItem.id}/adjust`, {
         method: 'POST',
@@ -164,6 +178,28 @@ export function InventoryPage() {
         description: (err as Error).message,
         variant: 'error',
       });
+    } finally {
+      submittingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteItem = async () => {
+    if (!deleteItem || deleting) return;
+    setDeleting(true);
+    try {
+      await apiFetch(`/api/inventory/${deleteItem.id}`, { method: 'DELETE' });
+      toast({ title: 'Inventory item deleted', variant: 'success' });
+      setDeleteItem(null);
+      loadInventory();
+    } catch (err) {
+      toast({
+        title: 'Delete failed',
+        description: (err as Error).message,
+        variant: 'error',
+      });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -225,13 +261,13 @@ export function InventoryPage() {
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-slate-500 font-semibold">Available ({date})</p>
+          <p className="text-xs text-slate-500 font-semibold">Available</p>
           <p className="text-2xl font-extrabold text-emerald-700 mt-1">
             {summary.availableToday.toLocaleString('en-IN')}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-slate-500 font-semibold">Allocated ({date})</p>
+          <p className="text-xs text-slate-500 font-semibold">Allocated</p>
           <p className="text-2xl font-extrabold text-sky-700 mt-1">
             {summary.allocatedToday.toLocaleString('en-IN')}
           </p>
@@ -287,15 +323,6 @@ export function InventoryPage() {
             </option>
           ))}
         </Select>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">Check Date:</span>
-          <Input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="py-1.5 text-xs"
-          />
-        </div>
       </Card>
 
       {/* Asset Cards Grid */}
@@ -361,14 +388,26 @@ export function InventoryPage() {
                     {item.underMaintenanceQuantity}
                   </span>
                   {hasPermission('inventory:manage') && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setAdjustItem(item)}
-                    >
-                      <Wrench className="h-3 w-3" />
-                      Adjust
-                    </Button>
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setAdjustItem(item)}
+                      >
+                        <Wrench className="h-3 w-3" />
+                        Adjust
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-rose-600 hover:bg-rose-50 hover:border-rose-200"
+                        onClick={() => setDeleteItem(item)}
+                        title="Delete asset"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Delete
+                      </Button>
+                    </div>
                   )}
                 </div>
               </Card>
@@ -443,8 +482,8 @@ export function InventoryPage() {
             <Button type="button" variant="outline" onClick={() => setAddOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="gold">
-              Save Asset
+            <Button type="submit" variant="gold" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Asset'}
             </Button>
           </div>
         </form>
@@ -488,8 +527,8 @@ export function InventoryPage() {
             <Button type="button" variant="outline" onClick={() => setAdjustItem(null)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
-              Apply Adjustment
+            <Button type="submit" variant="primary" disabled={saving}>
+              {saving ? 'Applying...' : 'Apply Adjustment'}
             </Button>
           </div>
         </form>
@@ -521,6 +560,21 @@ export function InventoryPage() {
           ))}
         </div>
       </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleteItem)}
+        onClose={() => setDeleteItem(null)}
+        onConfirm={handleDeleteItem}
+        title="Delete Inventory Asset"
+        description={
+          deleteItem
+            ? `Are you sure you want to delete "${deleteItem.name}" (${deleteItem.itemCode})? This cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Asset"
+        danger
+        loading={deleting}
+      />
     </div>
   );
 }

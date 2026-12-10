@@ -317,12 +317,14 @@ export function HallsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Hall Name *"
+              placeholder="e.g., Grand Royal Mahal"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <Input
               label="Location *"
+              placeholder="e.g., Vellore"
               required
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -330,6 +332,7 @@ export function HallsPage() {
             <Input
               label="Seating Capacity *"
               type="number"
+              placeholder="e.g., 500"
               required
               value={seatingCapacity}
               onChange={(e) => setSeatingCapacity(Number(e.target.value))}
@@ -337,6 +340,7 @@ export function HallsPage() {
             <Input
               label="Base Rental Price (₹) *"
               type="number"
+              placeholder="e.g., 125000"
               required
               value={baseRentalPrice}
               onChange={(e) => setBaseRentalPrice(Number(e.target.value))}

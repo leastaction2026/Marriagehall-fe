@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Wallet, Plus, Trash2, Search } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { formatDateDisplay, formatINR } from '../lib/format';
@@ -84,8 +84,14 @@ export function ExpensesPage() {
     loadExpenses();
   }, [category, search]);
 
+  const [saving, setSaving] = useState(false);
+  const submittingRef = useRef(false);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setSaving(true);
     try {
       await apiFetch('/api/expenses', {
         method: 'POST',
@@ -105,6 +111,9 @@ export function ExpensesPage() {
       loadExpenses();
     } catch (err) {
       toast({ title: 'Error', description: (err as Error).message, variant: 'error' });
+    } finally {
+      submittingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -269,6 +278,7 @@ export function ExpensesPage() {
               label="Amount (₹) *"
               type="number"
               step="0.01"
+              placeholder="e.g., 5000"
               required
               value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
@@ -294,18 +304,21 @@ export function ExpensesPage() {
           </div>
           <Input
             label="Vendor / Payee Name *"
+            placeholder="e.g., Sri Balaji Electricals"
             required
             value={form.vendorName}
             onChange={(e) => setForm({ ...form, vendorName: e.target.value })}
           />
           <Input
             label="Description *"
+            placeholder="e.g., Main hall AC servicing and gas refill"
             required
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
           <Input
             label="Notes"
+            placeholder="e.g., Invoice #104, paid via GPay"
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
           />
@@ -313,8 +326,8 @@ export function ExpensesPage() {
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="gold">
-              Save Expense
+            <Button type="submit" variant="gold" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Expense'}
             </Button>
           </div>
         </form>

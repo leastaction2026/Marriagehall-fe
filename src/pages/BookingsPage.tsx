@@ -409,23 +409,25 @@ export function BookingsPage() {
 
       {/* Calendar View */}
       {viewMode === 'calendar' ? (
-        <Card className="p-5 space-y-4">
+        <Card className="p-3 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => shiftDate(-1)}>
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAnchorDate(new Date())}
-              >
-                Today
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => shiftDate(1)}>
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-              <h3 className="text-base font-bold text-navy-900 ml-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
+                <Button variant="outline" size="sm" onClick={() => shiftDate(-1)}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAnchorDate(new Date())}
+                >
+                  Today
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => shiftDate(1)}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+              <h3 className="text-base font-bold text-navy-900 sm:ml-2">
                 {calendarScale === 'year'
                   ? anchorDate.getFullYear()
                   : anchorDate.toLocaleDateString('en-IN', {
@@ -673,93 +675,95 @@ export function BookingsPage() {
               })}
             </div>
           ) : calendarScale === 'month' ? (
-            <div className="grid grid-cols-7 gap-2">
-              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-                <div
-                  key={d}
-                  className="text-center text-[11px] font-bold uppercase text-slate-500 py-1"
-                >
-                  {d}
-                </div>
-              ))}
-              {renderMonthDays().map((cell, idx) => {
-                if (!cell.dateStr) {
-                  return <div key={idx} className="min-h-[104px] rounded-xl bg-ivory-50/40" />;
-                }
-                const dateStr = cell.dateStr;
-                const dayEvents = bookingsByDate.get(dateStr) || [];
-                const isToday = dateStr === todayStr;
-                const markSlot = dateMarks[dateStr];
-                const markHex = markSlot ? markColors[markSlot].hex : null;
-
-                return (
+            <div className="overflow-x-auto pb-1">
+              <div className="min-w-[560px] sm:min-w-0 grid grid-cols-7 gap-1.5 sm:gap-2">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
                   <div
-                    key={dateStr}
-                    onClick={() => {
-                      if (markMode !== 'none') toggleDateMark(dateStr);
-                    }}
-                    className={`min-h-[108px] rounded-xl border p-2 flex flex-col gap-1 transition ${
-                      markMode !== 'none' ? 'cursor-pointer hover:ring-2 hover:ring-navy-900/20' : ''
-                    } ${
-                      isToday
-                        ? 'border-gold-500 bg-gold-50/40'
-                        : 'border-ivory-300 bg-white'
-                    }`}
+                    key={d}
+                    className="text-center text-[11px] font-bold uppercase text-slate-500 py-1"
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span
-                        style={
-                          markHex
-                            ? {
-                                backgroundColor: markHex,
-                                color: getContrastText(markHex),
-                              }
-                            : undefined
-                        }
-                        className={`text-xs font-bold inline-flex items-center justify-center ${
-                          markHex
-                            ? 'h-6 min-w-[24px] px-1.5 rounded-full shadow-sm'
-                            : isToday
-                            ? 'text-gold-600'
-                            : 'text-navy-900'
-                        }`}
-                      >
-                        {cell.dayNum}
-                      </span>
-                      {hasPermission('bookings:manage') && markMode === 'none' && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/bookings/new?date=${dateStr}`);
-                          }}
-                          className="text-slate-400 hover:text-gold-600 text-xs"
-                          title="Book on this date"
-                        >
-                          +
-                        </button>
-                      )}
-                    </div>
-                    <div className="space-y-1 overflow-y-auto max-h-24">
-                      {dayEvents.map((ev) => (
-                        <button
-                          key={ev.id}
-                          onClick={(e) => {
-                            if (markMode !== 'none') return;
-                            e.stopPropagation();
-                            setSelectedBookingId(ev.id);
-                          }}
-                          className={`w-full text-left px-1.5 py-1 rounded-md border text-[10px] font-semibold truncate ${chipColor(
-                            ev.status
-                          )}`}
-                        >
-                          {ev.slotType[0]} · {ev.hall.name.split(' ')[0]} ·{' '}
-                          {ev.customer.fullName.split(' ')[0]}
-                        </button>
-                      ))}
-                    </div>
+                    {d}
                   </div>
-                );
-              })}
+                ))}
+                {renderMonthDays().map((cell, idx) => {
+                  if (!cell.dateStr) {
+                    return <div key={idx} className="min-h-[104px] rounded-xl bg-ivory-50/40" />;
+                  }
+                  const dateStr = cell.dateStr;
+                  const dayEvents = bookingsByDate.get(dateStr) || [];
+                  const isToday = dateStr === todayStr;
+                  const markSlot = dateMarks[dateStr];
+                  const markHex = markSlot ? markColors[markSlot].hex : null;
+
+                  return (
+                    <div
+                      key={dateStr}
+                      onClick={() => {
+                        if (markMode !== 'none') toggleDateMark(dateStr);
+                      }}
+                      className={`min-h-[108px] rounded-xl border p-2 flex flex-col gap-1 transition ${
+                        markMode !== 'none' ? 'cursor-pointer hover:ring-2 hover:ring-navy-900/20' : ''
+                      } ${
+                        isToday
+                          ? 'border-gold-500 bg-gold-50/40'
+                          : 'border-ivory-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span
+                          style={
+                            markHex
+                              ? {
+                                  backgroundColor: markHex,
+                                  color: getContrastText(markHex),
+                                }
+                              : undefined
+                          }
+                          className={`text-xs font-bold inline-flex items-center justify-center ${
+                            markHex
+                              ? 'h-6 min-w-[24px] px-1.5 rounded-full shadow-sm'
+                              : isToday
+                              ? 'text-gold-600'
+                              : 'text-navy-900'
+                          }`}
+                        >
+                          {cell.dayNum}
+                        </span>
+                        {hasPermission('bookings:manage') && markMode === 'none' && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/bookings/new?date=${dateStr}`);
+                            }}
+                            className="text-slate-400 hover:text-gold-600 text-xs"
+                            title="Book on this date"
+                          >
+                            +
+                          </button>
+                        )}
+                      </div>
+                      <div className="space-y-1 overflow-y-auto max-h-24">
+                        {dayEvents.map((ev) => (
+                          <button
+                            key={ev.id}
+                            onClick={(e) => {
+                              if (markMode !== 'none') return;
+                              e.stopPropagation();
+                              setSelectedBookingId(ev.id);
+                            }}
+                            className={`w-full text-left px-1.5 py-1 rounded-md border text-[10px] font-semibold truncate ${chipColor(
+                              ev.status
+                            )}`}
+                          >
+                            {ev.slotType[0]} · {ev.hall.name.split(' ')[0]} ·{' '}
+                            {ev.customer.fullName.split(' ')[0]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           ) : calendarScale === 'week' ? (
             <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
