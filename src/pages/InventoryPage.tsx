@@ -136,14 +136,35 @@ export function InventoryPage() {
   const handleCreateItem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submittingRef.current) return;
+    const trimmedName = newForm.name.trim();
+    if (
+      items.some(
+        (item) => item.name.trim().toLowerCase() === trimmedName.toLowerCase()
+      )
+    ) {
+      toast({
+        title: 'Duplicate entry',
+        description: `Inventory item "${trimmedName}" already exists.`,
+        variant: 'error',
+      });
+      return;
+    }
     submittingRef.current = true;
     setSaving(true);
     try {
       await apiFetch('/api/inventory', {
         method: 'POST',
-        body: JSON.stringify(newForm),
+        body: JSON.stringify({ ...newForm, name: trimmedName }),
       });
       toast({ title: 'Inventory item added', variant: 'success' });
+      setNewForm({
+        name: '',
+        category: 'CHAIRS',
+        totalQuantity: 100,
+        minimumStockAlert: 20,
+        unitPrice: 1200,
+        storageLocation: 'Warehouse Bay A',
+      });
       setAddOpen(false);
       loadInventory();
     } catch (err) {

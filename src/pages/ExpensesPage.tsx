@@ -145,21 +145,27 @@ export function ExpensesPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4 bg-navy-900 text-white">
-          <p className="text-xs text-gold-400 font-semibold uppercase">
+        <Card className="p-4 !bg-navy-900 border-navy-800 text-white min-w-0 overflow-hidden">
+          <p className="text-xs text-gold-400 font-semibold uppercase truncate">
             Total Recorded Expenses
           </p>
-          <p className="text-2xl font-extrabold mt-1">
+          <p
+            className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums break-words [overflow-wrap:anywhere]"
+            title={formatINR(summary.totalExpenses)}
+          >
             {formatINR(summary.totalExpenses)}
           </p>
           <p className="text-xs text-slate-300 mt-1">{summary.count} vouchers</p>
         </Card>
         {summary.byCategory.slice(0, 3).map((c) => (
-          <Card key={c.category} className="p-4">
-            <p className="text-xs text-slate-500 font-semibold uppercase">
+          <Card key={c.category} className="p-4 min-w-0 overflow-hidden">
+            <p className="text-xs text-slate-500 font-semibold uppercase truncate">
               {c.category.replace(/_/g, ' ')}
             </p>
-            <p className="text-xl font-extrabold text-navy-900 mt-1">
+            <p
+              className="text-lg sm:text-xl font-extrabold text-navy-900 mt-1 tabular-nums break-words [overflow-wrap:anywhere]"
+              title={formatINR(c.total)}
+            >
               {formatINR(c.total)}
             </p>
           </Card>

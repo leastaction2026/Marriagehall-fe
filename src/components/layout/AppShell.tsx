@@ -235,7 +235,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-ivory-300 bg-ivory-50 focus:bg-white focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20"
               />
               {searchResults && (
-                <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-ivory-300 shadow-elevated p-3 z-50 max-h-96 overflow-y-auto">
+                <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-ivory-300 shadow-elevated p-3 z-50 max-h-96 overflow-y-auto overflow-x-hidden">
                   {searchResults.bookings.length === 0 &&
                   searchResults.customers.length === 0 &&
                   searchResults.halls.length === 0 ? (
@@ -257,12 +257,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 setSearchResults(null);
                                 navigate(`/bookings?open=${b.id}`);
                               }}
-                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-ivory-100 flex items-center justify-between text-xs"
+                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-ivory-100 flex items-center justify-between gap-2 text-xs min-w-0"
                             >
-                              <span className="font-semibold text-navy-900">
+                              <span className="font-semibold text-navy-900 truncate min-w-0">
                                 {b.bookingNumber} · {b.customer.fullName}
                               </span>
-                              <span className="text-slate-500">{b.hall.name}</span>
+                              <span className="text-slate-500 truncate max-w-[45%] shrink-0 text-right">
+                                {b.hall.name}
+                              </span>
                             </button>
                           ))}
                         </div>
@@ -280,12 +282,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 setSearchResults(null);
                                 navigate(`/customers?open=${c.id}`);
                               }}
-                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-ivory-100 flex items-center justify-between text-xs"
+                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-ivory-100 flex items-center justify-between gap-2 text-xs min-w-0"
                             >
-                              <span className="font-semibold text-navy-900">
+                              <span className="font-semibold text-navy-900 truncate min-w-0">
                                 {c.fullName}
                               </span>
-                              <span className="text-slate-500">+91 {c.mobile}</span>
+                              <span
+                                className="text-slate-500 truncate max-w-[52%] shrink-0 text-right tabular-nums"
+                                title={`+91 ${c.mobile}`}
+                              >
+                                +91 {c.mobile}
+                              </span>
                             </button>
                           ))}
                         </div>
@@ -315,7 +322,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-ivory-300 shadow-elevated p-4 z-50">
+                <div className="fixed sm:absolute left-4 right-4 top-20 sm:top-auto sm:left-auto sm:right-0 sm:mt-2 sm:w-80 bg-white rounded-2xl border border-ivory-300 shadow-elevated p-4 z-50">
                   <h4 className="text-sm font-bold text-navy-900 mb-3">
                     Operational Alerts
                   </h4>

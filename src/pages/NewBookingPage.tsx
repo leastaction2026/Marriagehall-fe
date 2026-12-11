@@ -761,7 +761,7 @@ export function NewBookingPage() {
                 5. Additional Services
               </h2>
               <Select
-                className="w-64"
+                className="w-full sm:w-64"
                 value=""
                 onChange={(e) => {
                   if (e.target.value) handleAddService(e.target.value);
@@ -785,47 +785,12 @@ export function NewBookingPage() {
                 {selectedServices.map((svc, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-ivory-50 border border-ivory-300 text-xs"
+                    className="flex flex-col gap-2 sm:grid sm:grid-cols-12 sm:gap-2 sm:items-center p-2.5 rounded-xl bg-ivory-50 border border-ivory-300 text-xs"
                   >
-                    <div className="col-span-5 font-semibold text-navy-900">
-                      {svc.serviceName}
-                    </div>
-                    <div className="col-span-2">
-                      <input
-                        type="number"
-                        min={1}
-                        value={svc.quantity}
-                        onChange={(e) => {
-                          const qty = Math.max(1, Number(e.target.value));
-                          setSelectedServices((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, quantity: qty } : item
-                            )
-                          );
-                        }}
-                        className="w-full rounded-lg border border-ivory-300 px-2 py-1"
-                      />
-                    </div>
-                    <div className="col-span-3">
-                      <input
-                        type="number"
-                        min={0}
-                        value={svc.unitPrice}
-                        onChange={(e) => {
-                          const price = Math.max(0, Number(e.target.value));
-                          setSelectedServices((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, unitPrice: price } : item
-                            )
-                          );
-                        }}
-                        className="w-full rounded-lg border border-ivory-300 px-2 py-1"
-                      />
-                    </div>
-                    <div className="col-span-1 font-bold text-right">
-                      {formatINR(svc.quantity * svc.unitPrice)}
-                    </div>
-                    <div className="col-span-1 text-right">
+                    <div className="flex items-center justify-between gap-2 sm:col-span-4 min-w-0">
+                      <span className="font-semibold text-navy-900 break-words">
+                        {svc.serviceName}
+                      </span>
                       <button
                         type="button"
                         onClick={() =>
@@ -833,9 +798,65 @@ export function NewBookingPage() {
                             prev.filter((_, i) => i !== idx)
                           )
                         }
-                        className="text-rose-500 hover:text-rose-700"
+                        className="sm:hidden text-rose-500 hover:text-rose-700 shrink-0 p-1"
+                        aria-label="Remove service"
                       >
-                        <Trash2 className="h-4 w-4 inline" />
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-12 gap-2 items-center sm:contents">
+                      <div className="col-span-3 sm:col-span-2">
+                        <input
+                          type="number"
+                          min={1}
+                          value={svc.quantity}
+                          onChange={(e) => {
+                            const qty = Math.max(1, Number(e.target.value));
+                            setSelectedServices((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, quantity: qty } : item
+                              )
+                            );
+                          }}
+                          className="w-full rounded-lg border border-ivory-300 bg-white px-2 py-1"
+                        />
+                      </div>
+                      <div className="col-span-4 sm:col-span-2">
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="0"
+                          value={svc.unitPrice === 0 ? '' : svc.unitPrice}
+                          onChange={(e) => {
+                            const price =
+                              e.target.value === ''
+                                ? 0
+                                : Math.max(0, Number(e.target.value));
+                            setSelectedServices((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, unitPrice: price } : item
+                              )
+                            );
+                          }}
+                          className="w-full rounded-lg border border-ivory-300 bg-white px-2 py-1"
+                        />
+                      </div>
+                      <div className="col-span-5 sm:col-span-3 font-bold text-right text-navy-900 whitespace-nowrap">
+                        {formatINR(svc.quantity * svc.unitPrice)}
+                      </div>
+                    </div>
+                    <div className="hidden sm:flex sm:col-span-1 justify-end">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedServices((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        className="text-rose-500 hover:text-rose-700 p-1"
+                        aria-label="Remove service"
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -860,44 +881,68 @@ export function NewBookingPage() {
                 label="Hall Rent (₹)"
                 type="number"
                 min={0}
-                value={hallRent}
-                onChange={(e) => setHallRent(Number(e.target.value))}
+                placeholder="0"
+                value={hallRent === 0 ? '' : hallRent}
+                onChange={(e) =>
+                  setHallRent(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))
+                }
               />
               <Input
                 label="Decoration (₹)"
                 type="number"
                 min={0}
-                value={decorationCharges}
-                onChange={(e) => setDecorationCharges(Number(e.target.value))}
+                placeholder="0"
+                value={decorationCharges === 0 ? '' : decorationCharges}
+                onChange={(e) =>
+                  setDecorationCharges(
+                    e.target.value === '' ? 0 : Math.max(0, Number(e.target.value))
+                  )
+                }
               />
               <Input
                 label="Catering (₹)"
                 type="number"
                 min={0}
-                value={cateringCharges}
-                onChange={(e) => setCateringCharges(Number(e.target.value))}
+                placeholder="0"
+                value={cateringCharges === 0 ? '' : cateringCharges}
+                onChange={(e) =>
+                  setCateringCharges(
+                    e.target.value === '' ? 0 : Math.max(0, Number(e.target.value))
+                  )
+                }
               />
               <Input
                 label="Other Charges (₹)"
                 type="number"
                 min={0}
-                value={otherCharges}
-                onChange={(e) => setOtherCharges(Number(e.target.value))}
+                placeholder="0"
+                value={otherCharges === 0 ? '' : otherCharges}
+                onChange={(e) =>
+                  setOtherCharges(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))
+                }
               />
               <Input
                 label="Discount (₹)"
                 type="number"
                 min={0}
-                value={discount}
-                onChange={(e) => setDiscount(Number(e.target.value))}
+                placeholder="0"
+                value={discount === 0 ? '' : discount}
+                onChange={(e) =>
+                  setDiscount(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))
+                }
               />
               <Input
                 label={`GST % (Default ${defaultTaxRate}%)`}
                 type="number"
                 min={0}
                 max={50}
-                value={taxRate}
-                onChange={(e) => setTaxRate(Number(e.target.value))}
+                placeholder="0"
+                value={taxRate === 0 ? '' : taxRate}
+                onChange={(e) =>
+                  setTaxRate(
+                    e.target.value === '' ? 0 : Math.min(50, Math.max(0, Number(e.target.value)))
+                  )
+                }
               />
             </div>
 
@@ -930,8 +975,13 @@ export function NewBookingPage() {
                   type="number"
                   min={0}
                   max={financials.grandTotal}
-                  value={advanceAmount}
-                  onChange={(e) => setAdvanceAmount(Number(e.target.value))}
+                  placeholder="0"
+                  value={advanceAmount === 0 ? '' : advanceAmount}
+                  onChange={(e) =>
+                    setAdvanceAmount(
+                      e.target.value === '' ? 0 : Math.max(0, Number(e.target.value))
+                    )
+                  }
                 />
                 <Select
                   label="Payment Mode"
